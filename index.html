@@ -348,6 +348,8 @@ if(!GAS){
     // la dirección queda en la URL (?u=) para que el icono de la pantalla de inicio la recuerde
     if(!/[?&]u=/.test(location.search))history.replaceState(null,"",location.pathname+"?u="+encodeURIComponent(u));}}}catch(e){}
   try{EXEC=localStorage.getItem(EXEC_KEY)||"";}catch(e){}
+  // las direcciones copiadas con la cuenta (…/macros/u/0/s/…) obligan a iniciar sesión: se quita esa parte
+  EXEC=EXEC.trim().replace(/\/macros\/u\/\d+\/s\//,"/macros/s/").replace(/\?.*$/,"");
   addEventListener("hashchange",()=>{if(/[#&]u=/.test(location.hash))location.reload();});
 }
 const WEB=!GAS&&!!EXEC;
@@ -359,7 +361,7 @@ let viejoCargador=false; // por si en Apps Script sigue el Code.gs antiguo
 async function wcall(fn,a){
   let r,txt;
   try{r=await fetch(EXEC,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({fn:fn,args:a}),redirect:"follow"});txt=await r.text();}
-  catch(e){throw new Error("sin conexión con Google");}
+  catch(e){throw new Error(navigator.onLine===false?"sin internet":"Google no responde a la app. Revisa en Apps Script que el acceso sea «Cualquier usuario» y que implementaste una «Nueva versión»");}
   let j;try{j=JSON.parse(txt);}catch(e){throw new Error("Google no deja entrar: en Apps Script el acceso debe ser «Cualquier usuario»");}
   if(!j.ok)throw new Error(j.error||"error en la hoja");
   return j.data;
